@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PixelCut Pro — AI Background Remover</title>
+
+<style>
+:root{
+    --primary:#6366f1;
+    --primary-dark:#4f46e5;
+    --bg:#0b0e1a;
+    --card:#12162a;
+    --border:#1e293b;
+    --text:#e5e7eb;
+    --muted:#94a3b8;
+    --success:#10b981;
+}
+
+*{box-sizing:border-box}
+
+body{
+    margin:0;
+    min-height:100vh;
+    display:grid;
+    place-items:center;
+    background:
+        radial-gradient(800px 400px at top, rgba(99,102,241,.15), transparent),
+        var(--bg);
+    color:var(--text);
+    font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+    padding:20px;
+}
+
+.card{
+    width:100%;
+    max-width:620px;
+    background:linear-gradient(180deg,#141834,#0f1225);
+    border-radius:28px;
+    border:1px solid var(--border);
+    box-shadow:0 40px 80px rgba(0,0,0,.6);
+    overflow:hidden;
+    animation:fadeUp .6s ease;
+}
+
+@keyframes fadeUp{
+    from{opacity:0;transform:translateY(20px)}
+    to{opacity:1;transform:none}
+}
+
+header{
+    padding:48px 32px;
+    text-align:center;
+    background:
+        linear-gradient(135deg,var(--primary),var(--primary-dark));
+}
+
+header h1{
+    margin:0;
+    font-size:3rem;
+    font-weight:900;
+    letter-spacing:-.02em;
+}
+
+header p{
+    margin:14px 0 0;
+    font-size:1.05rem;
+    opacity:.9;
+}
+
+.badge{
+    display:inline-block;
+    margin-top:20px;
+    padding:10px 22px;
+    border-radius:999px;
+    background:rgba(255,255,255,.2);
+    font-weight:700;
+    font-size:.95rem;
+}
+
+.upload{
+    padding:60px 40px;
+    text-align:center;
+}
+
+.drop{
+    border:3px dashed var(--border);
+    border-radius:22px;
+    padding:60px 30px;
+    cursor:pointer;
+    transition:.25s ease;
+    position:relative;
+}
+
+.drop:hover,
+.drop.dragover{
+    border-color:var(--primary);
+    background:rgba(99,102,241,.12);
+}
+
+.icon{
+    font-size:4.5rem;
+    margin-bottom:18px;
+}
+
+.drop h3{
+    margin:0;
+    font-size:1.4rem;
+    font-weight:800;
+}
+
+.drop p{
+    margin:12px 0 30px;
+    color:var(--muted);
+}
+
+button{
+    background:var(--primary);
+    color:white;
+    border:none;
+    padding:16px 44px;
+    font-size:1.1rem;
+    border-radius:14px;
+    font-weight:700;
+    cursor:pointer;
+    transition:.2s ease;
+}
+
+button:hover{
+    background:var(--primary-dark);
+    transform:translateY(-1px);
+}
+
+.success{
+    display:none;
+    padding:50px 40px;
+    text-align:center;
+}
+
+.success h2{
+    margin-top:0;
+    font-size:1.8rem;
+}
+
+.success img{
+    max-width:100%;
+    border-radius:20px;
+    margin:26px 0;
+    box-shadow:0 25px 50px rgba(0,0,0,.6);
+}
+
+.actions{
+    margin-top:30px;
+}
+
+.btn{
+    display:inline-block;
+    padding:14px 34px;
+    margin:8px;
+    border-radius:14px;
+    font-weight:700;
+    text-decoration:none;
+}
+
+.primary{background:var(--primary);color:white}
+.secondary{background:#334155;color:white}
+
+.trial{
+    display:inline-block;
+    background:var(--success);
+    color:white;
+    padding:12px 24px;
+    border-radius:14px;
+    font-weight:700;
+    margin-bottom:18px;
+}
+
+footer{
+    text-align:center;
+    color:var(--muted);
+    font-size:.9rem;
+    padding:24px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+<header>
+    <h1>PixelCut Pro</h1>
+    <p>Professional AI background remover</p>
+    <div class="badge">7-Day Free Trial • No Signup</div>
+</header>
+
+<div class="upload" id="uploadSection">
+    <div class="drop" id="dropArea">
+        <div class="icon">✂️</div>
+        <h3>Drop your image here</h3>
+        <p>Instant background removal • Transparent PNG</p>
+
+        <input type="file" id="fileInput" accept="image/*" hidden>
+        <button>Select Image</button>
+    </div>
+</div>
+
+<div class="success" id="resultSection"></div>
+
+<footer>
+    © 2026 Pixelcut Pro • Powered by AJUAYE AI
+</footer>
+
+</div>
+
+<script>
+const dropArea = document.getElementById("dropArea");
+const fileInput = document.getElementById("fileInput");
+const uploadSection = document.getElementById("uploadSection");
+const resultSection = document.getElementById("resultSection");
+
+["dragenter","dragover"].forEach(e =>
+    dropArea.addEventListener(e, ev => {
+        ev.preventDefault();
+        dropArea.classList.add("dragover");
+    })
+);
+
+["dragleave","drop"].forEach(e =>
+    dropArea.addEventListener(e, ev => {
+        ev.preventDefault();
+        dropArea.classList.remove("dragover");
+    })
+);
+
+dropArea.addEventListener("drop", e => {
+    if (e.dataTransfer.files[0]) process(e.dataTransfer.files[0]);
+});
+
+dropArea.onclick = () => fileInput.click();
+fileInput.onchange = e => e.target.files[0] && process(e.target.files[0]);
+
+function process(file){
+    if(!file.type.startsWith("image/")){
+        alert("Please select an image file");
+        return;
+    }
+
+    uploadSection.style.display="none";
+    resultSection.style.display="block";
+    resultSection.innerHTML="<h2>Removing background…</h2><p>Please wait</p>";
+
+    const fd = new FormData();
+    fd.append("file", file);
+
+    fetch("/upload",{method:"POST",body:fd})
+    .then(r=>r.text())
+    .then(html=>resultSection.innerHTML=html)
+    .catch(()=>{
+        resultSection.innerHTML=
+        "<p style='color:#f87171'>Upload failed.<br><a href='/' style='color:#6366f1'>← Try again</a></p>";
+    });
+}
+</script>
+
+</body>
+</html>
