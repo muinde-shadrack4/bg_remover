@@ -13,3 +13,4 @@ Professional AI Background Remover with 7-Day Free Trial
 ```bash
 pip install -r requirements.txt
 python main.py"# bg_remover" 
+# bg_remover
